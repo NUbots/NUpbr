@@ -31,6 +31,9 @@ jersey = {
     #   [(0.9, 0.0, 0.0), (0.0, 0.5, 0.5), (0.0, 0.0, 0.9)]
     # Leave empty to generate a random bright colour instead
     "colours": [],
+    # Saturation and brightness (HSV value) ranges for the random colours
+    "saturation": (0.6, 1.0),
+    "brightness": (0.6, 1.0),
     # Maximum number of distinct jersey colours across all robots in a single frame
     # (e.g. 2 for two teams). Set to None for no limit
     "colours_per_frame": 2,
@@ -180,7 +183,9 @@ def random_jersey_colour():
         r, g, b = random.choice(jersey["colours"])
     else:
         r, g, b = colorsys.hsv_to_rgb(
-            random.random(), random.uniform(0.6, 1.0), random.uniform(0.6, 1.0)
+            random.random(),
+            random.uniform(*jersey["saturation"]),
+            random.uniform(*jersey["brightness"]),
         )
     return "#{:02x}{:02x}{:02x}".format(round(r * 255), round(g * 255), round(b * 255))
 
