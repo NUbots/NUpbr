@@ -30,6 +30,15 @@ This will create a scene, rendering a ball, goals and a field depending on the H
 
 The ball UV map, grass texture, and HDRI environment image are randomly selected from the directories configured in [`scene_config.py`](./pbr/config/scene_config.py).
 
+### Robot Jerseys
+
+Every robot's torso (both the NUgus robots and the misc robots) is coloured with a jersey colour, chosen again each frame. The colours are set by the `jersey` settings in [`scene_config.py`](./pbr/config/scene_config.py):
+
+- `colours`: a fixed list of RGB colours to choose from. Leave it empty to generate a random bright colour instead.
+- `colours_per_frame`: the maximum number of distinct jersey colours across all robots in one frame (default `2`, like two teams). Set it to `None` for no limit.
+
+Each robot's colour is saved as a `#rrggbb` string in the `jersey_colour` field of its `robot` / `misc_robot` entry in the frame's meta file.
+
 ## Specifying Custom Resources
 
 The following resources are used for texturing the scene:
