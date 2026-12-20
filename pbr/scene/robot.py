@@ -72,6 +72,10 @@ class Robot(BlenderObject):
             self.mat.update({obj.name: self.set_material(obj, p, col_path, nor_path)})
             obj.data.materials.append(self.mat[obj.name])
 
+            # The torso is fully the jersey colour rather than blended with the texture
+            if p == "Torso":
+                self.mat[obj.name].node_tree.nodes["Mix"].inputs[0].default_value = 1.0
+
         self.initialise_kinematics()
 
     def set_material(self, obj, mat_name, colour_path, normal_path):
@@ -209,7 +213,7 @@ class Robot(BlenderObject):
                 1,
             )
 
-        # The torso gets the jersey colour chosen for this frame instead
+        # The torso is set to the jersey colour chosen for this frame instead
         torso_key = "{}_Torso".format(self.name)
         self.mat[torso_key].node_tree.nodes["Mix"].inputs[2].default_value = (
             util.hex_to_rgba(cfg["jersey_colour"])
