@@ -32,11 +32,10 @@ The ball UV map, grass texture, and HDRI environment image are randomly selected
 
 ### Robot Jerseys
 
-Every robot's torso (both the NUgus robots and the misc robots) is coloured with a jersey colour, chosen again each frame. The colours are set by the `jersey` settings in [`scene_config.py`](./pbr/config/scene_config.py):
+Every robot's torso (both the NUgus robots and the misc robots) is coloured with a jersey colour, chosen again each frame. On the NUgus robots the jersey colour is blended with the torso texture, the same way the other limbs are blended with black or white. The colours are set by the `jersey` settings in [`scene_config.py`](./pbr/config/scene_config.py):
 
 - `colours`: a fixed list of RGB colours to choose from. Leave it empty to generate a random bright colour instead.
 - `colours_per_frame`: the maximum number of distinct jersey colours across all robots in one frame (default `2`, like two teams). Set it to `None` for no limit.
-- `tint`: how strongly the jersey colour tints the textured NUgus torso, from `0` (texture only) to `1` (flat jersey colour). Misc robots have no texture, so their torso is always the flat jersey colour.
 
 Each robot's colour is saved as a `#rrggbb` string in the `jersey_colour` field of its `robot` / `misc_robot` entry in the frame's meta file.
 

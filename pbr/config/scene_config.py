@@ -34,9 +34,6 @@ jersey = {
     # Maximum number of distinct jersey colours across all robots in a single frame
     # (e.g. 2 for two teams). Set to None for no limit
     "colours_per_frame": 2,
-    # How strongly the jersey colour tints the textured NUgus torso
-    # (0 = untinted texture, 1 = flat jersey colour)
-    "tint": 0.6,
 }
 
 # Field dimensions
