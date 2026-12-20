@@ -14,6 +14,8 @@ from scene.blender_object import BlenderObject
 
 import numpy as np
 
+import util
+
 
 class Robot(BlenderObject):
     def __init__(self, name, class_index, robot_info):
@@ -66,13 +68,19 @@ class Robot(BlenderObject):
                 if re.search(nor_re, file, re.I) is not None:
                     nor_path = os.path.join(tex_path, file)
 
-            # Set material for limb
-            self.mat.update({obj.name: self.set_material(obj, p, col_path, nor_path)})
+            # Set material for limb (the torso also gets tinted with a jersey colour)
+            self.mat.update(
+                {
+                    obj.name: self.set_material(
+                        obj, p, col_path, nor_path, jersey=(p == "Torso")
+                    )
+                }
+            )
             obj.data.materials.append(self.mat[obj.name])
 
         self.initialise_kinematics()
 
-    def set_material(self, obj, mat_name, colour_path, normal_path):
+    def set_material(self, obj, mat_name, colour_path, normal_path, jersey=False):
         l_mat = bpy.data.materials.new(mat_name)
 
         # Enable use of material nodes
@@ -98,6 +106,7 @@ class Robot(BlenderObject):
 
         # Create RGB mixer to change base colour of colour map
         n_mix_col_map = node_list.new("ShaderNodeMixRGB")
+        n_mix_col_map.name = "Mix"
         n_mix_col_map.inputs[2].default_value = (
             self.colour,
             self.colour,
@@ -119,6 +128,12 @@ class Robot(BlenderObject):
         n_norm_map_conv = node_list.new("ShaderNodeNormalMap")
         n_norm_map_conv.name = "Norm_Map_Conv"
 
+        # For the torso, tint the black/white body colour with a jersey colour
+        if jersey:
+            n_jersey_mix = node_list.new("ShaderNodeMixRGB")
+            n_jersey_mix.name = "Jersey_Mix"
+            n_jersey_mix.inputs[0].default_value = scene_cfg.jersey["tint"]
+
         # Create principled node
         n_principled = node_list.new("ShaderNodeBsdfPrincipled")
         n_principled.inputs["Metallic"].default_value = blend_cfg.robot["material"][
@@ -136,7 +151,11 @@ class Robot(BlenderObject):
 
         # Link texture image and normal map
         tl.new(n_uv_map.outputs[0], n_mix_col_map.inputs[1])
-        tl.new(n_mix_col_map.outputs[0], n_principled.inputs[0])
+        if jersey:
+            tl.new(n_mix_col_map.outputs[0], n_jersey_mix.inputs[1])
+            tl.new(n_jersey_mix.outputs[0], n_principled.inputs[0])
+        else:
+            tl.new(n_mix_col_map.outputs[0], n_principled.inputs[0])
         if normal_path is not None:
             tl.new(n_norm_map.outputs["Color"], n_norm_map_conv.inputs["Color"])
             tl.new(n_norm_map_conv.outputs["Normal"], n_principled.inputs["Normal"])
@@ -205,6 +224,12 @@ class Robot(BlenderObject):
                 col,
                 1,
             )
+
+        # Set the jersey colour chosen for this frame
+        torso_key = "{}_Torso".format(self.name)
+        self.mat[torso_key].node_tree.nodes["Jersey_Mix"].inputs[
+            2
+        ].default_value = util.hex_to_rgba(cfg["jersey_colour"])
 
     # This function specifically updates the main robot's yaw to properly track the target
     def update_main_robot(self, target):

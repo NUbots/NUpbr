@@ -350,6 +350,12 @@ def generate_moves(field_meta, z_coord=0.3):
 
     return world_points
 
+def hex_to_rgba(hex_colour):
+    """Converts a "#rrggbb" hex string to an (r, g, b, 1.0) tuple of floats in [0, 1]"""
+    h = hex_colour.lstrip("#")
+    return tuple(int(h[i : i + 2], 16) / 255.0 for i in (0, 2, 4)) + (1.0,)
+
+
 # Find the forward vector of an object that you pass in
 def find_forward_vector(obj):
     local_matrix = obj.matrix_local

@@ -12,6 +12,8 @@ from config import scene_config as scene_cfg
 
 from scene.blender_object import BlenderObject
 
+import util
+
 
 class MiscRobot(BlenderObject):
     def __init__(self, name, class_index, robot_info):
@@ -88,6 +90,7 @@ class MiscRobot(BlenderObject):
 
         # Create principled node
         n_principled = node_list.new("ShaderNodeBsdfPrincipled")
+        n_principled.name = "Principled BSDF"
         n_principled.inputs["Metallic"].default_value = blend_cfg.darwin_robot["material"][
             "metallic"
         ]
@@ -156,3 +159,8 @@ class MiscRobot(BlenderObject):
         self.update_kinematics()
         bpy.data.objects[self.name + "_Torso"].location = cfg["position"]
         bpy.data.objects[self.name + "_Torso"].delta_rotation_euler = cfg["rotation"]
+
+        # Set the jersey colour chosen for this frame on the torso
+        self.mat[self.name + "_Torso"].node_tree.nodes["Principled BSDF"].inputs[
+            "Base Color"
+        ].default_value = util.hex_to_rgba(cfg["jersey_colour"])

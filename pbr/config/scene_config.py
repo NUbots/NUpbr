@@ -25,6 +25,20 @@ num_misc_robots = 3
 # The radius that defines the personal space of a robot
 robot_radius = 0.7
 
+# Robot jerseys: every robot's torso is coloured with a jersey colour, re-chosen each frame
+jersey = {
+    # Fixed set of jersey colours (RGB, 0-1) to choose from, e.g.
+    #   [(0.9, 0.0, 0.0), (0.0, 0.5, 0.5), (0.0, 0.0, 0.9)]
+    # Leave empty to generate a random bright colour instead
+    "colours": [],
+    # Maximum number of distinct jersey colours across all robots in a single frame
+    # (e.g. 2 for two teams). Set to None for no limit
+    "colours_per_frame": 2,
+    # How strongly the jersey colour tints the textured NUgus torso
+    # (0 = untinted texture, 1 = flat jersey colour)
+    "tint": 0.6,
+}
+
 # Field dimensions
 field_dims = {
     "length": 9,
@@ -158,6 +172,20 @@ resources = {
 def choose_misc_robot():
     choice = random.choice(list(resources["misc_robot"]["robot_list"].keys()))
     return resources["misc_robot"]["robot_list"][choice]
+
+
+def random_jersey_colour():
+    """Picks a jersey colour from jersey["colours"], or a random bright colour if that's empty.
+
+    Returns the colour as a "#rrggbb" hex string.
+    """
+    if jersey["colours"]:
+        r, g, b = random.choice(jersey["colours"])
+    else:
+        r, g, b = colorsys.hsv_to_rgb(
+            random.random(), random.uniform(0.6, 1.0), random.uniform(0.6, 1.0)
+        )
+    return "#{:02x}{:02x}{:02x}".format(round(r * 255), round(g * 255), round(b * 255))
 
 
 def configure_scene():
@@ -294,6 +322,15 @@ def configure_scene():
         }
     )
 
+    # Choose this frame's jersey colours, shared between all robots
+    if jersey["colours_per_frame"] is None:
+        choose_jersey = random_jersey_colour
+    else:
+        jersey_palette = [
+            random_jersey_colour() for _ in range(jersey["colours_per_frame"])
+        ]
+        choose_jersey = lambda: random.choice(jersey_palette)
+
     # Add robot information
     cfg.update(
         {
@@ -311,6 +348,7 @@ def configure_scene():
                         ),
                         random.uniform(0.35, 0.35),
                     ),
+                    "jersey_colour": choose_jersey(),
                 }
                 for ii in range(num_robots + 1)
             ]
@@ -338,6 +376,7 @@ def configure_scene():
                         0,
                         random.uniform(0, 359),
                     ),
+                    "jersey_colour": choose_jersey(),
                 }
                 for ii in range(num_misc_robots)
             ]
